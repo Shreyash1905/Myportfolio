@@ -1,50 +1,59 @@
-import { motion } from "framer-motion";
-import { Github, Linkedin, Mail } from "lucide-react";
-
-const socialLinks = [
-  { name: "GitHub", icon: <Github className="w-5 h-5" />, href: "https://github.com/Shreyash1905" },
-  { name: "LinkedIn", icon: <Linkedin className="w-5 h-5" />, href: "https://www.linkedin.com/in/shreyash-sahukar-6a73b5327/" },
-  { name: "Email", icon: <Mail className="w-5 h-5" />, href: "mailto:shreyaswadi987@gmail.com" },
-];
+import { personalInfo } from "@/data/portfolioData";
 
 export const Footer = () => {
-  const currentYear = new Date().getFullYear();
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
-    <footer className="py-12 border-t border-border bg-card/50">
+    <footer className="border-t border-[#111016] bg-white pt-14 pb-10">
       <div className="container-custom">
-        <div className="flex flex-col items-center gap-6">
-          {/* Logo */}
-          <motion.a
-            href="#"
-            className="font-display text-2xl font-bold"
-            whileHover={{ scale: 1.05 }}
+        {/* Oversized Typography */}
+        <div className="overflow-hidden border-b border-[#111016] pb-6 mb-6">
+          <p
+            className="font-bold text-[#111016] leading-[0.92] tracking-[-0.04em] select-none"
+            style={{ fontSize: "clamp(2.5rem, 10.5vw, 8.25rem)" }}
           >
-            <span className="gradient-text">Sahukar Shreyash</span>
-          </motion.a>
+            SHREYASH SAHUKAR
+          </p>
+        </div>
 
-          {/* Social Links */}
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs sm:text-sm text-[#555363]">
+          <p>{personalInfo.location}</p>
+
           <div className="flex items-center gap-4">
-            {socialLinks.map((link) => (
-              <motion.a
-                key={link.name}
-                href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-3 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-muted-foreground hover:text-primary hover:bg-white/20 hover:shadow-[0_0_15px_rgba(var(--primary-rgb),0.5)] transition-all duration-300"
-                whileHover={{ y: -4, scale: 1.1 }}
-                whileTap={{ scale: 0.95 }}
-                aria-label={link.name}
-              >
-                {link.icon}
-              </motion.a>
-            ))}
+            <a
+              href={personalInfo.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[#111016] transition-colors"
+            >
+              GitHub
+            </a>
+            <span className="text-[#D9D7DF]">|</span>
+            <a
+              href={personalInfo.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[#111016] transition-colors"
+            >
+              LinkedIn
+            </a>
+            <span className="text-[#D9D7DF]">|</span>
+            <a
+              href={`mailto:${personalInfo.email}`}
+              className="hover:text-[#111016] transition-colors"
+            >
+              Email
+            </a>
           </div>
 
-          {/* Copyright */}
-          <p className="text-sm text-muted-foreground flex items-center gap-1">
-            © {currentYear} Made by Sahukar Shreyash
-          </p>
+          <button
+            onClick={scrollToTop}
+            className="font-medium text-[#111016] hover:text-[#7252D6] transition-colors"
+          >
+            Back to top ↑
+          </button>
         </div>
       </div>
     </footer>

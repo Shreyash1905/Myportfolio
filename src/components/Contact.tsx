@@ -1,11 +1,18 @@
-import { motion } from "framer-motion";
-import { useInView } from "framer-motion";
 import { useRef, useState } from "react";
-import { Send, CheckCircle, AlertCircle, Mail, MessageSquare, User } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { motion } from "framer-motion";
+import {
+  Send,
+  CheckCircle2,
+  AlertCircle,
+  Copy,
+  Check,
+  Github,
+  Linkedin,
+  Loader2,
+} from "lucide-react";
 import emailjs from "@emailjs/browser";
+import { personalInfo } from "@/data/portfolioData";
 
-// EmailJS Configuration - Replace with your actual credentials
 const EMAILJS_SERVICE_ID = "service_20vjhyhk";
 const EMAILJS_TEMPLATE_ID = "template_roij1oc";
 const EMAILJS_PUBLIC_KEY = "lnA_tuMccqtOGRMPq";
@@ -26,10 +33,7 @@ interface FormErrors {
 type FormStatus = "idle" | "sending" | "success" | "error";
 
 export const Contact = () => {
-  const ref = useRef(null);
   const formRef = useRef<HTMLFormElement>(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
-
   const [formData, setFormData] = useState<FormData>({
     name: "",
     email: "",
@@ -38,31 +42,39 @@ export const Contact = () => {
   });
   const [errors, setErrors] = useState<FormErrors>({});
   const [status, setStatus] = useState<FormStatus>("idle");
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(personalInfo.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Fallback
+      window.location.href = `mailto:${personalInfo.email}`;
+    }
+  };
 
   const validateForm = (): boolean => {
     const newErrors: FormErrors = {};
-
-    if (!formData.name.trim()) {
-      newErrors.name = "Name is required";
-    }
-
+    if (!formData.name.trim()) newErrors.name = "Name is required";
     if (!formData.email.trim()) {
       newErrors.email = "Email is required";
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      newErrors.email = "Please enter a valid email";
+      newErrors.email = "Please enter a valid email address";
     }
-
     if (!formData.message.trim()) {
       newErrors.message = "Message is required";
     } else if (formData.message.trim().length < 10) {
       newErrors.message = "Message must be at least 10 characters";
     }
-
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
     if (errors[name as keyof FormErrors]) {
@@ -70,218 +82,253 @@ export const Contact = () => {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    if (!validateForm()) return;
-    if (!formRef.current) return;
+    if (!validateForm() || !formRef.current) return;
 
     setStatus("sending");
-
-    emailjs
-      .sendForm(
+    try {
+      await emailjs.sendForm(
         EMAILJS_SERVICE_ID,
         EMAILJS_TEMPLATE_ID,
         formRef.current,
         EMAILJS_PUBLIC_KEY
-      )
-      .then(
-        (result) => {
-          console.log("SUCCESS:", result.text);
-          setStatus("success");
-          setFormData({ name: "", email: "", title: "", message: "" });
-          formRef.current?.reset();
-          // Reset status after 5 seconds
-          setTimeout(() => setStatus("idle"), 5000);
-        },
-        (error) => {
-          console.error("FAILED:", error);
-          setStatus("error");
-          setTimeout(() => setStatus("idle"), 5000);
-        }
       );
+      setStatus("success");
+      setFormData({ name: "", email: "", title: "", message: "" });
+      formRef.current.reset();
+      setTimeout(() => setStatus("idle"), 5000);
+    } catch (err) {
+      console.error("EmailJS submission failed:", err);
+      setStatus("error");
+    }
   };
 
   return (
-    <section id="contact" className="section-padding" ref={ref}>
+    <section id="contact" className="section-padding border-t border-[#111016] bg-white">
       <div className="container-custom">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.45 }}
+          className="mb-12"
         >
-          <span className="text-primary font-semibold text-sm uppercase tracking-wider">
-            Get in Touch
-          </span>
-          <h2 className="font-display text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mt-3">
-            Let's Work Together
-          </h2>
-          <p className="text-muted-foreground mt-4 max-w-xl mx-auto">
-            Have a project in mind or want to collaborate? I'd love to hear from you.
+          <p className="font-mono text-xs uppercase tracking-widest text-[#777582] mb-3">
+            Contact
           </p>
+
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div>
+              <h2
+                className="font-bold text-[#111016] leading-[1.05] tracking-[-0.03em] mb-4"
+                style={{ fontSize: "clamp(2rem, 4.5vw, 3.25rem)" }}
+              >
+                Let&apos;s build something{" "}
+                <span className="editorial-highlight">meaningful</span>.
+              </h2>
+              <p className="text-base text-[#555363] max-w-xl">
+                Have an interesting idea, a project or an opportunity? I&apos;d be happy
+                to connect.
+              </p>
+            </div>
+
+            {/* Prominent Email + Copy */}
+            <div className="flex flex-wrap items-center gap-3">
+              <a
+                href={`mailto:${personalInfo.email}`}
+                className="text-lg sm:text-xl font-bold text-[#111016] editorial-highlight hover:text-[#7252D6] transition-colors"
+              >
+                {personalInfo.email}
+              </a>
+              <button
+                onClick={handleCopyEmail}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-[#D9D7DF] text-xs font-medium text-[#111016] hover:border-[#111016] transition-colors"
+              >
+                {copied ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-[#7252D6]" />
+                    <span>Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" />
+                    <span>Copy</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
         </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 40 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="max-w-2xl mx-auto"
-        >
-          <form
-            ref={formRef}
-            onSubmit={handleSubmit}
-            className="bg-card rounded-2xl border border-border p-8 md:p-10 shadow-lg"
-          >
-            <div className="grid gap-6">
-              {/* Name Field */}
-              <div>
-                <label htmlFor="name" className="block text-sm font-medium text-foreground mb-2">
-                  <User className="w-4 h-4 inline mr-2" />
-                  Your Name *
-                </label>
-                <input
-                  type="text"
-                  id="name"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  className={`w-full px-4 py-3 rounded-lg bg-background border ${errors.name ? "border-destructive" : "border-border"
-                    } text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all`}
-                  placeholder="John Doe"
-                  aria-describedby={errors.name ? "name-error" : undefined}
-                />
-                {errors.name && (
-                  <p id="name-error" className="mt-1 text-sm text-destructive flex items-center gap-1">
-                    <AlertCircle className="w-4 h-4" />
-                    {errors.name}
-                  </p>
-                )}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          {/* Left: Social & Direct Links */}
+          <div className="lg:col-span-4 space-y-4">
+            <div className="p-5 bg-[#FAFAFA] border border-[#D9D7DF]">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-[#777582] mb-1">
+                Phone
+              </p>
+              <a
+                href={`tel:${personalInfo.phone.replace(/\s+/g, "")}`}
+                className="text-sm font-medium text-[#111016] hover:text-[#7252D6]"
+              >
+                {personalInfo.phone}
+              </a>
+            </div>
+
+            <div className="flex gap-3">
+              <a
+                href={personalInfo.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 bg-white border border-[#D9D7DF] text-sm font-medium text-[#111016] hover:border-[#111016] transition-colors"
+              >
+                <Github className="w-4 h-4" />
+                <span>GitHub</span>
+              </a>
+              <a
+                href={personalInfo.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 bg-white border border-[#D9D7DF] text-sm font-medium text-[#111016] hover:border-[#111016] transition-colors"
+              >
+                <Linkedin className="w-4 h-4" />
+                <span>LinkedIn</span>
+              </a>
+            </div>
+          </div>
+
+          {/* Right: EmailJS Contact Form */}
+          <div className="lg:col-span-8">
+            <form
+              ref={formRef}
+              onSubmit={handleSubmit}
+              noValidate
+              className="p-6 sm:p-8 bg-white border border-[#111016] purple-offset-shadow space-y-5"
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label
+                    htmlFor="name"
+                    className="block font-mono text-xs text-[#555363] mb-1.5"
+                  >
+                    Name *
+                  </label>
+                  <input
+                    id="name"
+                    name="name"
+                    type="text"
+                    placeholder="Your name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#D9D7DF] focus:border-[#7252D6] focus:outline-none"
+                  />
+                  {errors.name && (
+                    <p className="text-xs text-red-600 mt-1">{errors.name}</p>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="email"
+                    className="block font-mono text-xs text-[#555363] mb-1.5"
+                  >
+                    Email *
+                  </label>
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    placeholder="you@example.com"
+                    value={formData.email}
+                    onChange={handleChange}
+                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#D9D7DF] focus:border-[#7252D6] focus:outline-none"
+                  />
+                  {errors.email && (
+                    <p className="text-xs text-red-600 mt-1">{errors.email}</p>
+                  )}
+                </div>
               </div>
 
-              {/* Email Field */}
               <div>
-                <label htmlFor="email" className="block text-sm font-medium text-foreground mb-2">
-                  <Mail className="w-4 h-4 inline mr-2" />
-                  Your Email *
-                </label>
-                <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  className={`w-full px-4 py-3 rounded-lg bg-background border ${errors.email ? "border-destructive" : "border-border"
-                    } text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all`}
-                  placeholder="john@example.com"
-                  aria-describedby={errors.email ? "email-error" : undefined}
-                />
-                {errors.email && (
-                  <p id="email-error" className="mt-1 text-sm text-destructive flex items-center gap-1">
-                    <AlertCircle className="w-4 h-4" />
-                    {errors.email}
-                  </p>
-                )}
-              </div>
-
-              {/* Subject Field (Optional) */}
-              <div>
-                <label htmlFor="title" className="block text-sm font-medium text-foreground mb-2">
+                <label
+                  htmlFor="title"
+                  className="block font-mono text-xs text-[#555363] mb-1.5"
+                >
                   Subject (Optional)
                 </label>
                 <input
-                  type="text"
                   id="title"
                   name="title"
+                  type="text"
+                  placeholder="Project collaboration, internship, etc."
                   value={formData.title}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 rounded-lg bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all"
-                  placeholder="Project Collaboration"
+                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#D9D7DF] focus:border-[#7252D6] focus:outline-none"
                 />
               </div>
 
-              {/* Message Field */}
               <div>
-                <label htmlFor="message" className="block text-sm font-medium text-foreground mb-2">
-                  <MessageSquare className="w-4 h-4 inline mr-2" />
-                  Your Message *
+                <label
+                  htmlFor="message"
+                  className="block font-mono text-xs text-[#555363] mb-1.5"
+                >
+                  Message *
                 </label>
                 <textarea
                   id="message"
                   name="message"
+                  rows={4}
+                  placeholder="Tell me about your project or opportunity..."
                   value={formData.message}
                   onChange={handleChange}
-                  rows={5}
-                  className={`w-full px-4 py-3 rounded-lg bg-background border ${errors.message ? "border-destructive" : "border-border"
-                    } text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all resize-none`}
-                  placeholder="Tell me about your project or idea..."
-                  aria-describedby={errors.message ? "message-error" : undefined}
+                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#D9D7DF] focus:border-[#7252D6] focus:outline-none resize-y"
                 />
                 {errors.message && (
-                  <p id="message-error" className="mt-1 text-sm text-destructive flex items-center gap-1">
-                    <AlertCircle className="w-4 h-4" />
-                    {errors.message}
-                  </p>
+                  <p className="text-xs text-red-600 mt-1">{errors.message}</p>
                 )}
               </div>
 
-              {/* Submit Button */}
-              <Button
+              {status === "success" && (
+                <div className="flex items-center gap-2 p-3 bg-[#E9E2FF] border border-[#7252D6] text-[#111016] text-sm">
+                  <CheckCircle2 className="w-4 h-4 text-[#7252D6] shrink-0" />
+                  <span>Message sent successfully! I&apos;ll get back to you soon.</span>
+                </div>
+              )}
+
+              {status === "error" && (
+                <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-300 text-red-700 text-sm">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>
+                    Failed to send message. Please email me directly at{" "}
+                    <a href={`mailto:${personalInfo.email}`} className="underline">
+                      {personalInfo.email}
+                    </a>
+                    .
+                  </span>
+                </div>
+              )}
+
+              <button
                 type="submit"
-                variant="hero"
-                size="lg"
                 disabled={status === "sending"}
-                className="w-full"
+                className="inline-flex items-center gap-2 bg-[#111016] text-white px-6 py-3 text-sm font-medium hover:bg-[#7252D6] transition-colors disabled:opacity-60"
               >
                 {status === "sending" ? (
                   <>
-                    <motion.div
-                      animate={{ rotate: 360 }}
-                      transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                      className="w-5 h-5 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full"
-                    />
-                    Sending...
-                  </>
-                ) : status === "success" ? (
-                  <>
-                    <CheckCircle className="w-5 h-5" />
-                    Message Sent!
-                  </>
-                ) : status === "error" ? (
-                  <>
-                    <AlertCircle className="w-5 h-5" />
-                    Failed to Send
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Sending...</span>
                   </>
                 ) : (
                   <>
-                    <Send className="w-5 h-5" />
-                    Send Message
+                    <Send className="w-4 h-4" />
+                    <span>Send Message</span>
                   </>
                 )}
-              </Button>
-
-              {/* Status Messages */}
-              {status === "success" && (
-                <motion.p
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="text-center text-sm text-green-600 dark:text-green-400 font-medium"
-                >
-                  Thank you for your message! I'll get back to you soon.
-                </motion.p>
-              )}
-              {status === "error" && (
-                <motion.p
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="text-center text-sm text-destructive font-medium"
-                >
-                  Something went wrong. Please try again or email me directly at shreyaswadi987@gmail.com
-                </motion.p>
-              )}
-            </div>
-          </form>
-        </motion.div>
+              </button>
+            </form>
+          </div>
+        </div>
       </div>
     </section>
   );

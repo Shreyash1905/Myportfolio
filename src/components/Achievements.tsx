@@ -1,77 +1,53 @@
 import { motion } from "framer-motion";
-import { useInView } from "framer-motion";
-import { useRef } from "react";
-import { Trophy, Star, Users, Briefcase } from "lucide-react";
-
-const achievements = [
-  {
-    icon: <Trophy className="w-6 h-6" />,
-    title: "HackVyuha 2025 Participant",
-    description: "National-level hackathon at BLDE's P G Halakatti College of Engineering, Bijapur",
-    color: "from-amber-500 to-orange-500",
-  },
-  {
-    icon: <Star className="w-6 h-6" />,
-    title: "UI/UX Design Workshop",
-    description: "Completed Figma workshop organized by Department of ISE, SDMIT",
-    color: "from-primary to-primary-glow",
-  },
-  {
-    icon: <Users className="w-6 h-6" />,
-    title: "Creative Collaboration",
-    description: "Enthusiastic about peer learning and team-based creative projects",
-    color: "from-secondary to-teal-400",
-  },
-  {
-    icon: <Briefcase className="w-6 h-6" />,
-    title: "UI/UX Design Internship",
-    description: "Successfully completed a 1-month virtual internship in UI/UX Design at HyperionyX Technologies. Demonstrated strong commitment, professionalism.",
-    color: "from-indigo-500 to-violet-500",
-  },
-];
+import { achievements } from "@/data/portfolioData";
 
 export const Achievements = () => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
-
   return (
-    <section className="section-padding bg-muted/30" ref={ref}>
+    <section id="achievements" className="section-padding border-t border-[#D9D7DF]">
       <div className="container-custom">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.45 }}
+          className="mb-12"
         >
-          <span className="text-primary font-semibold text-sm uppercase tracking-wider">
-            Recognition
-          </span>
-          <h2 className="font-display text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mt-3">
-            Achievements & Activities
+          <p className="font-mono text-xs uppercase tracking-widest text-[#777582] mb-3">
+            Achievements
+          </p>
+          <h2
+            className="font-bold text-[#111016] leading-[1.08] tracking-[-0.03em]"
+            style={{ fontSize: "clamp(1.85rem, 4vw, 2.75rem)" }}
+          >
+            Hackathons &amp; <span className="editorial-highlight">milestones</span>.
           </h2>
         </motion.div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
-          {achievements.map((achievement, index) => (
+        <div className="border-t border-[#D9D7DF] max-w-4xl">
+          {achievements.map((item, idx) => (
             <motion.div
-              key={achievement.title}
-              initial={{ opacity: 0, y: 40 }}
-              animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 40 }}
-              transition={{ duration: 0.6, delay: index * 0.15 }}
-              whileHover={{ y: -6 }}
-              className="group"
+              key={item.title}
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.35, delay: idx * 0.04 }}
+              className="py-6 border-b border-[#D9D7DF] grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 items-start"
             >
-              <div className="h-full bg-card rounded-2xl border border-border p-6 card-hover">
-                <div
-                  className={`inline-flex p-3 rounded-xl bg-gradient-to-br ${achievement.color} text-white mb-4`}
-                >
-                  {achievement.icon}
-                </div>
-                <h3 className="font-display text-lg font-semibold text-foreground mb-2 group-hover:text-primary transition-colors">
-                  {achievement.title}
+              <div className="md:col-span-3 flex items-center gap-3">
+                <span className="font-mono text-xs bg-[#E9E2FF] text-[#111016] px-2 py-0.5 font-medium">
+                  {item.year}
+                </span>
+              </div>
+
+              <div className="md:col-span-9">
+                <h3 className="text-base sm:text-lg font-bold text-[#111016]">
+                  {item.title}
                 </h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  {achievement.description}
+                <p className="text-sm font-medium text-[#7252D6] mt-0.5 mb-2">
+                  {item.subtitle}
+                </p>
+                <p className="text-sm text-[#555363] leading-relaxed">
+                  {item.description}
                 </p>
               </div>
             </motion.div>

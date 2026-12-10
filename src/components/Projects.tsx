@@ -1,320 +1,263 @@
+import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useInView } from "framer-motion";
-import { useRef, useState, useEffect } from "react";
-import { ExternalLink, Layers, Award, X, Train, ListTodo } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
+import { ArrowUpRight, Github, ExternalLink, Layers } from "lucide-react";
+import { projects, ProjectCategory } from "@/data/projects";
 
-interface Project {
-  id: number;
-  title: string;
-  subtitle: string;
-  description: string;
-  tags: string[];
-  highlights: string[];
-  icon: React.ReactNode;
-  gradient: string;
-}
-
-const projects: Project[] = [
-  {
-    id: 1,
-    title: "Manufacturing Dashboard",
-    subtitle: "HackVyuha 2025 — National Level Hackathon",
-    description:
-      "Real-time operational dashboard and workflow manager designed for small-scale manufacturing units. Led the UI design with a user-centered approach ensuring clear and responsive interfaces.",
-    tags: ["UI/UX Design", "Dashboard", "Real-time Analytics", "Responsive"],
-    highlights: [
-      "Led UI design for the entire project",
-      "User-centered, clear & responsive design",
-      "Modular web app architecture",
-      "Real-time shop floor visibility",
-      "Production KPIs and analytics",
-    ],
-    icon: <Layers className="w-8 h-8" />,
-    gradient: "from-primary to-primary-glow",
-  },
-  {
-    id: 2,
-    title: "Streaming Platform UI",
-    subtitle: "Figma Workshop Project",
-    description:
-      "Fully functional streaming web interface designed in Figma during a one-day workshop. Focused on layout, wireframing, color consistency, and user experience flow.",
-    tags: ["Figma", "Wireframing", "UI Design", "Prototyping"],
-    highlights: [
-      "Complete streaming interface design",
-      "One-day workshop deliverable",
-      "Focus on layout and composition",
-      "Color consistency throughout",
-      "Intuitive user experience flow",
-    ],
-    icon: <Award className="w-8 h-8" />,
-    gradient: "from-secondary to-primary",
-  },
-  {
-    id: 3,
-    title: "Redesigned IRCTC Website",
-    subtitle: "UI/UX Case Study",
-    description:
-      "A modern redesign of the IRCTC booking portal focusing on improved UX, simplified navigation, and an enhanced booking flow for a seamless user experience.",
-    tags: ["UI/UX Design", "Web App", "Prototyping", "Figma"],
-    highlights: [
-      "Modern & clean user interface",
-      "Simplified booking navigation",
-      "Enhanced user journey flow",
-      "Mobile-responsive layout",
-      "Accessibility improvements",
-    ],
-    icon: <Train className="w-8 h-8" />,
-    gradient: "from-orange-500 to-red-500",
-  },
-  {
-    id: 4,
-    title: "Internship Todo App",
-    subtitle: "Virtual Internship Project",
-    description:
-      "A productivity-focused To-Do application developed during a virtual internship. Features task management, categorization, and a clean, intuitive interface.",
-    tags: ["React", "Web App", "Productivity", "Internship"],
-    highlights: [
-      "Task creation and management",
-      "Category organization",
-      "Local storage persistence",
-      "Clean & intuitive UI",
-      "Responsive design",
-    ],
-    icon: <ListTodo className="w-8 h-8" />,
-    gradient: "from-blue-500 to-emerald-500",
-  },
+const categories: ("All" | ProjectCategory)[] = [
+  "All",
+  "Full-Stack",
+  "AI / ML",
+  "UI/UX Design",
+  "Hackathon",
 ];
 
-const ProjectCard = ({ project, onClick }: { project: Project; onClick: () => void }) => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-50px" });
-
-  return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 40 }}
-      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 40 }}
-      transition={{ duration: 0.6 }}
-      whileHover={{ y: -8 }}
-      onClick={onClick}
-      className="group cursor-pointer"
-    >
-      <div className="relative h-full bg-card rounded-2xl border border-border overflow-hidden card-hover">
-        {/* Gradient header */}
-        <div className={`h-48 bg-gradient-to-br ${project.gradient} relative overflow-hidden`}>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <motion.div
-              className="p-4 rounded-2xl bg-white/20 backdrop-blur-sm text-white"
-              whileHover={{ scale: 1.1, rotate: 5 }}
-              transition={{ type: "spring", stiffness: 300 }}
-            >
-              {project.icon}
-            </motion.div>
-          </div>
-          {/* Decorative circles */}
-          <div className="absolute -top-10 -right-10 w-40 h-40 bg-white/10 rounded-full" />
-          <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-white/10 rounded-full" />
-        </div>
-
-        {/* Content */}
-        <div className="p-6">
-          <span className="text-xs font-semibold text-primary uppercase tracking-wider">
-            {project.subtitle}
-          </span>
-          <h3 className="font-display text-xl font-bold text-foreground mt-2 mb-3 group-hover:text-primary transition-colors">
-            {project.title}
-          </h3>
-          <p className="text-muted-foreground text-sm line-clamp-3 mb-4">
-            {project.description}
-          </p>
-
-          {/* Tags */}
-          <div className="flex flex-wrap gap-2">
-            {project.tags.slice(0, 3).map((tag) => (
-              <span
-                key={tag}
-                className="px-3 py-1 rounded-full bg-muted text-xs font-medium text-muted-foreground"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        {/* View details indicator */}
-        <div className="absolute bottom-6 right-6 opacity-0 group-hover:opacity-100 transition-opacity">
-          <div className="p-2 rounded-full bg-primary text-primary-foreground">
-            <ExternalLink className="w-4 h-4" />
-          </div>
-        </div>
-      </div>
-    </motion.div>
-  );
-};
-
-
-const ProjectModal = ({ project, onClose }: { project: Project; onClose: () => void }) => {
-  // ESC Key & Body Scroll Lock
-  const [isOpen, setIsOpen] = useState(true);
-
-  useEffect(() => {
-    // Lock scroll
-    document.body.style.overflow = "hidden";
-
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === "Escape") handleClose();
-    };
-    window.addEventListener("keydown", handleEsc);
-
-    return () => {
-      // Restore scroll
-      document.body.style.overflow = "unset";
-      window.removeEventListener("keydown", handleEsc);
-    };
-  }, []);
-
-  const handleClose = () => {
-    setIsOpen(false);
-    // Slight delay to allow exit animation to start (handled by AnimatePresence in parent usually, 
-    // but here we are controlling state in parent. 
-    // The parent conditionally renders this component. 
-    // To ensure exit animation plays, we should ideally use AnimatePresence in parent.
-    // However, looking at usage: {selectedProject && <ProjectModal ... />}
-    // We can just call onClose directly and let Framer Motion's exit prop handle it IF wrapped in AnimatePresence.
-    // BUT the parent 'Projects' component does NOT use AnimatePresence wrapping the conditional render.
-    // So 'exit' animation wont play unless we add AnimatePresence there too. 
-    // For now, let's fix the functional requirements first: Scroll lock, ESC, etc.
-    onClose();
-  };
-
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-foreground/50 backdrop-blur-sm"
-      onClick={handleClose}
-    >
-      <motion.div
-        initial={{ scale: 0.9, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        exit={{ scale: 0.9, opacity: 0 }}
-        transition={{ type: "spring", damping: 25 }}
-        className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-card rounded-2xl shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className={`h-40 bg-gradient-to-br ${project.gradient} relative`}>
-          <button
-            onClick={handleClose}
-            className="absolute top-4 right-4 z-10 p-2 rounded-full bg-black/20 backdrop-blur-md text-white hover:bg-black/40 transition-colors cursor-pointer"
-            aria-label="Close modal"
-          >
-            <X className="w-5 h-5 pointer-events-none" />
-          </button>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="p-4 rounded-2xl bg-white/20 backdrop-blur-sm text-white">
-              {project.icon}
-            </div>
-          </div>
-        </div>
-
-        {/* Content */}
-        <div className="p-8">
-          <span className="text-sm font-semibold text-primary uppercase tracking-wider">
-            {project.subtitle}
-          </span>
-          <h3 className="font-display text-2xl md:text-3xl font-bold text-foreground mt-2 mb-4">
-            {project.title}
-          </h3>
-          <p className="text-muted-foreground leading-relaxed mb-6">
-            {project.description}
-          </p>
-
-          {/* Highlights */}
-          <h4 className="font-semibold text-foreground mb-3">Key Highlights</h4>
-          <ul className="space-y-2 mb-6">
-            {project.highlights.map((highlight, index) => (
-              <li key={index} className="flex items-start gap-3">
-                <span className="w-1.5 h-1.5 rounded-full bg-primary mt-2 flex-shrink-0" />
-                <span className="text-muted-foreground">{highlight}</span>
-              </li>
-            ))}
-          </ul>
-
-          {/* Tags */}
-          <div className="flex flex-wrap gap-2">
-            {project.tags.map((tag) => (
-              <span
-                key={tag}
-                className="px-4 py-2 rounded-full bg-muted text-sm font-medium text-foreground"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-        </div>
-      </motion.div>
-    </div>
-  );
-};
-
 export const Projects = () => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<"All" | ProjectCategory>("All");
+  const [selectedId, setSelectedId] = useState<string>(projects[0].id);
+
+  const filteredProjects = useMemo(() => {
+    if (selectedCategory === "All") return projects;
+    return projects.filter((p) => p.categories.includes(selectedCategory));
+  }, [selectedCategory]);
+
+  const activeProject =
+    filteredProjects.find((p) => p.id === selectedId) ?? filteredProjects[0] ?? projects[0];
 
   return (
-    <section id="projects" className="section-padding" ref={ref}>
+    <section id="projects" className="section-padding border-t border-[#D9D7DF]">
       <div className="container-custom">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.45 }}
+          className="mb-10"
         >
-          <span className="text-primary font-semibold text-sm uppercase tracking-wider">
-            Featured Work
-          </span>
-          <h2 className="font-display text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mt-3">
-            Projects & Experience
-          </h2>
-          <p className="text-muted-foreground mt-4 max-w-2xl mx-auto">
-            A showcase of my recent work in UI/UX design and web development
+          <p className="font-mono text-xs uppercase tracking-widest text-[#777582] mb-3">
+            Projects
           </p>
+          <h2
+            className="font-bold text-[#111016] leading-[1.08] tracking-[-0.03em] mb-6"
+            style={{ fontSize: "clamp(1.85rem, 4vw, 2.75rem)" }}
+          >
+            Built through <span className="editorial-highlight">experimentation</span>.
+          </h2>
+
+          {/* Filter Tabs */}
+          <div
+            className="flex flex-wrap gap-2"
+            role="tablist"
+            aria-label="Filter projects by category"
+          >
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                role="tab"
+                aria-selected={selectedCategory === cat}
+                onClick={() => {
+                  setSelectedCategory(cat);
+                  const firstMatch =
+                    cat === "All"
+                      ? projects[0]
+                      : projects.find((p) => p.categories.includes(cat));
+                  if (firstMatch) setSelectedId(firstMatch.id);
+                }}
+                className={`px-3.5 py-1.5 text-xs font-medium border transition-colors ${
+                  selectedCategory === cat
+                    ? "bg-[#111016] text-white border-[#111016]"
+                    : "bg-white text-[#555363] border-[#D9D7DF] hover:border-[#111016] hover:text-[#111016]"
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
         </motion.div>
 
-        <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-          {projects.map((project) => (
-            <ProjectCard
-              key={project.id}
-              project={project}
-              onClick={() => setSelectedProject(project)}
-            />
-          ))}
+        {/* Two-column interactive layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Left: Vertical Project List */}
+          <div className="lg:col-span-6 border-t border-[#D9D7DF]">
+            {filteredProjects.map((project, index) => {
+              const isSelected = activeProject.id === project.id;
+              return (
+                <button
+                  key={project.id}
+                  onClick={() => setSelectedId(project.id)}
+                  className={`w-full text-left px-4 py-4 border-b border-[#D9D7DF] flex items-center justify-between gap-4 transition-colors ${
+                    isSelected
+                      ? "bg-[#E9E2FF]/75 border-l-4 border-l-[#7252D6]"
+                      : "bg-white/70 hover:bg-[#FAFAFA]"
+                  }`}
+                >
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <span className="w-8 h-8 shrink-0 border border-[#D9D7DF] bg-white flex items-center justify-center font-mono text-xs font-semibold text-[#111016]">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="font-semibold text-sm sm:text-base text-[#111016] truncate">
+                        {project.shortTitle}
+                      </p>
+                      <p className="font-mono text-xs text-[#777582] truncate">
+                        {project.subtitle}
+                      </p>
+                    </div>
+                  </div>
+
+                  <span
+                    className={`text-xs font-mono shrink-0 ${
+                      isSelected ? "text-[#111016] font-semibold" : "text-[#777582]"
+                    }`}
+                  >
+                    {isSelected ? "Selected ↗" : "Inspect ↗"}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Right: Sticky Interactive Preview Panel */}
+          <div className="lg:col-span-6 lg:sticky lg:top-24">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeProject.id}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.2 }}
+                className="bg-white border border-[#111016] purple-offset-shadow"
+              >
+                {/* Browser-style header */}
+                <div className="px-4 py-2.5 bg-[#FAFAFA] border-b border-[#7252D6] flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 font-mono text-xs text-[#555363] truncate">
+                    <span className="w-2.5 h-2.5 bg-[#7252D6] inline-block shrink-0" />
+                    <span className="truncate">{activeProject.slug}.project</span>
+                  </div>
+                  <span className="font-mono text-[11px] text-[#777582] shrink-0">
+                    {activeProject.status}
+                  </span>
+                </div>
+
+                {/* Preview Image or Clean Editorial UI Preview */}
+                <div className="h-52 bg-[#FAFAFA] border-b border-[#D9D7DF] flex items-center justify-center overflow-hidden">
+                  {activeProject.screenshot ? (
+                    <img
+                      src={activeProject.screenshot}
+                      alt={`${activeProject.shortTitle} preview`}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full p-4 flex flex-col justify-between bg-white">
+                      {/* Mini App Topbar */}
+                      <div className="flex items-center justify-between border-b border-[#D9D7DF] pb-2">
+                        <div className="flex items-center gap-2">
+                          <span className="w-2 h-2 bg-[#7252D6]" />
+                          <span className="font-mono text-[11px] font-semibold text-[#111016]">
+                            {activeProject.shortTitle}
+                          </span>
+                        </div>
+                        <span className="font-mono text-[10px] px-1.5 py-0.5 bg-[#E9E2FF] text-[#111016]">
+                          {activeProject.category}
+                        </span>
+                      </div>
+
+                      {/* Mini Feature Grid */}
+                      <div className="grid grid-cols-2 gap-2 my-2 flex-1">
+                        {activeProject.keyFeatures.slice(0, 4).map((feat, i) => (
+                          <div
+                            key={feat}
+                            className={`p-2 border border-[#D9D7DF] flex flex-col justify-between ${
+                              i === 0 ? "bg-[#E9E2FF]/35 border-[#7252D6]/50" : "bg-[#FAFAFA]"
+                            }`}
+                          >
+                            <span className="font-mono text-[9px] text-[#777582]">
+                              0{i + 1}
+                            </span>
+                            <span className="text-[11px] font-medium text-[#111016] leading-tight line-clamp-2">
+                              {feat}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Mini Footer */}
+                      <div className="flex items-center justify-between pt-1 border-t border-[#D9D7DF] text-[10px] font-mono text-[#777582]">
+                        <span>{activeProject.status}</span>
+                        <span>{activeProject.technologies.slice(0, 2).join(" • ")}</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Details */}
+                <div className="p-6">
+                  <span className="inline-block bg-[#E9E2FF] text-[#111016] text-[11px] font-medium px-2 py-0.5 mb-3">
+                    {activeProject.statusDetail}
+                  </span>
+
+                  <h3 className="text-xl sm:text-2xl font-bold text-[#111016] tracking-tight mb-2">
+                    {activeProject.shortTitle}
+                  </h3>
+
+                  <p className="text-sm text-[#555363] leading-relaxed mb-5">
+                    {activeProject.description}
+                  </p>
+
+                  {/* Technologies */}
+                  <div className="flex flex-wrap gap-1.5 mb-6">
+                    {activeProject.technologies.map((tech) => (
+                      <span
+                        key={tech}
+                        className="px-2 py-0.5 text-[11px] font-mono bg-[#FAFAFA] border border-[#D9D7DF] text-[#555363]"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+
+                  {/* Actions */}
+                  <div className="flex flex-wrap items-center gap-3">
+                    {activeProject.hasCaseStudy && (
+                      <Link
+                        to={`/projects/${activeProject.slug}`}
+                        className="inline-flex items-center gap-2 bg-[#7252D6] text-white px-4 py-2.5 text-xs sm:text-sm font-medium hover:bg-[#111016] transition-colors"
+                      >
+                        <span>View Case Study</span>
+                        <ArrowUpRight className="w-4 h-4" />
+                      </Link>
+                    )}
+
+                    {activeProject.githubUrl && (
+                      <a
+                        href={activeProject.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 bg-white text-[#111016] border border-[#D9D7DF] px-4 py-2.5 text-xs sm:text-sm font-medium hover:border-[#111016] transition-colors"
+                      >
+                        <Github className="w-4 h-4" />
+                        <span>GitHub</span>
+                      </a>
+                    )}
+
+                    {activeProject.liveUrl && (
+                      <a
+                        href={activeProject.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 bg-white text-[#111016] border border-[#D9D7DF] px-4 py-2.5 text-xs sm:text-sm font-medium hover:border-[#111016] transition-colors"
+                      >
+                        <ExternalLink className="w-4 h-4" />
+                        <span>Live Demo</span>
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
         </div>
-
-        {/* More projects CTA */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={isInView ? { opacity: 1 } : { opacity: 0 }}
-          transition={{ delay: 0.6 }}
-          className="text-center mt-12"
-        >
-          <Button variant="heroOutline" size="lg" asChild>
-            <a href="#contact">Let's Work Together</a>
-          </Button>
-        </motion.div>
       </div>
-
-      {/* Modal */}
-      <AnimatePresence>
-        {selectedProject && (
-          <ProjectModal
-            key="modal"
-            project={selectedProject}
-            onClose={() => setSelectedProject(null)}
-          />
-        )}
-      </AnimatePresence>
     </section>
   );
 };

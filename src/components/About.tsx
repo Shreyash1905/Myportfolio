@@ -1,187 +1,206 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { useInView } from "framer-motion";
-import { useRef } from "react";
-import { GraduationCap, MapPin, Heart } from "lucide-react";
+import { Download } from "lucide-react";
+import { personalInfo } from "@/data/portfolioData";
+import { SudokuBoard } from "@/components/SudokuBoard";
+import { toast } from "sonner";
+
+interface TimelineEntry {
+  id: string;
+  section: "Experience" | "Education" | "Achievements";
+  title: string;
+  subtitle: string;
+  meta?: string;
+}
+
+const timelineEntries: TimelineEntry[] = [
+  {
+    id: "exp-dhee",
+    section: "Experience",
+    title: "Java Full Stack Trainee",
+    subtitle: "Dhee Coding",
+  },
+  {
+    id: "exp-hyperionyx",
+    section: "Experience",
+    title: "UI/UX Design Intern",
+    subtitle: "Hyperionyx Technologies",
+    meta: "Nov 2024 – Dec 2024",
+  },
+  {
+    id: "edu-sdmit",
+    section: "Education",
+    title: "B.E. Computer Science and Engineering",
+    subtitle: "SDM Institute of Technology, Ujire",
+    meta: "2024–2028",
+  },
+  {
+    id: "edu-nps",
+    section: "Education",
+    title: "PUC – PCMB",
+    subtitle: "NPS PU College, Kalaburagi",
+    meta: "2022–2024",
+  },
+  {
+    id: "ach-sih",
+    section: "Achievements",
+    title: "Smart India Hackathon 2026",
+    subtitle: "Krushi Sathi — First-round PPT selection",
+    meta: "2026",
+  },
+  {
+    id: "ach-wave",
+    section: "Achievements",
+    title: "WAVE 3.0",
+    subtitle: "National-level hackathon participation",
+    meta: "2026",
+  },
+  {
+    id: "ach-hackvyuha",
+    section: "Achievements",
+    title: "HackVyuha 2025",
+    subtitle: "National-level hackathon — Manufacturing Dashboard",
+    meta: "2025",
+  },
+];
+
+const beyondWorkTags = [
+  "Founder & Student Coordinator – TISA",
+  "Technical community activities",
+  "Project development",
+  "Basketball",
+  "Technology exploration",
+];
 
 export const About = () => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const [activeId, setActiveId] = useState<string>("exp-dhee");
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: { staggerChildren: 0.2 },
-    },
+  const handleResumeClick = () => {
+    if (personalInfo.resumeUrl) {
+      window.open(personalInfo.resumeUrl, "_blank", "noopener,noreferrer");
+    } else {
+      toast.info("Resume PDF will be available for download soon. Feel free to reach out via email!");
+    }
   };
 
-  const itemVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
-  };
+  const sections: ("Experience" | "Education" | "Achievements")[] = [
+    "Experience",
+    "Education",
+    "Achievements",
+  ];
 
   return (
-    <section id="about" className="section-padding" ref={ref}>
+    <section id="about" className="section-padding border-t border-[#D9D7DF]">
       <div className="container-custom">
         <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate={isInView ? "visible" : "hidden"}
-          className="max-w-4xl mx-auto"
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.45 }}
         >
-          {/* Section Header */}
-          <motion.div variants={itemVariants} className="text-center mb-16">
-            <span className="text-primary font-semibold text-sm uppercase tracking-wider">
-              About Me
-            </span>
-            <h2 className="font-display text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mt-3">
-              Building Digital Experiences
-            </h2>
-          </motion.div>
+          <p className="font-mono text-xs uppercase tracking-widest text-[#777582] mb-3">
+            About
+          </p>
 
-          {/* Content Grid */}
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            {/* Left - Profile Card */}
-            <motion.div
-              variants={itemVariants}
-              className="relative group perspective-1000"
-            >
-              <motion.div
-                className="aspect-square rounded-[2rem] p-[2px] relative overflow-hidden"
-                style={{
-                  transformStyle: "preserve-3d",
-                }}
-                whileHover={{ rotateX: 6, rotateY: -6, scale: 1.03 }}
-                transition={{ type: "spring", stiffness: 300, damping: 20 }}
+          <h2
+            className="font-bold text-[#111016] leading-[1.08] tracking-[-0.03em] mb-6 max-w-3xl"
+            style={{ fontSize: "clamp(1.85rem, 4vw, 2.75rem)" }}
+          >
+            A student builder focused on{" "}
+            <span className="editorial-highlight">practical software</span> and
+            thoughtful design.
+          </h2>
+
+          <div className="max-w-3xl space-y-3 text-sm sm:text-base text-[#555363] leading-relaxed mb-12">
+            {personalInfo.aboutParagraphs.map((paragraph, index) => (
+              <p key={index}>{paragraph}</p>
+            ))}
+            <div className="pt-2">
+              <button
+                onClick={handleResumeClick}
+                className="inline-flex items-center gap-2 bg-white text-[#111016] border border-[#D9D7DF] px-4 py-2 text-xs sm:text-sm font-medium hover:border-[#111016] transition-colors"
               >
-                {/* Animated Conic Gradient Border */}
-                <motion.div
-                  className="absolute inset-[-50%] bg-[conic-gradient(from_0deg,transparent_0deg,#a855f7_120deg,#06b6d4_180deg,transparent_360deg)]"
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
-                />
+                <Download className="w-4 h-4" />
+                <span>Download Resume</span>
+              </button>
+            </div>
+          </div>
 
-                {/* Glass Card Content */}
-                <div className="w-full h-full rounded-[2rem] bg-black/80 backdrop-blur-xl relative z-10 flex flex-col items-center justify-center border border-white/5 shadow-2xl overflow-hidden group-hover:border-white/20 transition-colors duration-500">
+          {/* Two-column layout: Sudoku Left, Interactive Timeline Right */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+            {/* Left: Interactive Sudoku */}
+            <div className="lg:col-span-5">
+              <SudokuBoard />
+            </div>
 
-                  {/* Floating Particles */}
-                  {[...Array(6)].map((_, i) => (
-                    <motion.div
-                      key={i}
-                      className={`absolute rounded-full ${i % 2 === 0 ? "bg-purple-500/20" : "bg-blue-500/20"
-                        } blur-xl`}
-                      style={{
-                        width: Math.random() * 50 + 20,
-                        height: Math.random() * 50 + 20,
-                        top: `${Math.random() * 100}%`,
-                        left: `${Math.random() * 100}%`,
-                      }}
-                      animate={{
-                        y: [0, -20, 0],
-                        x: [0, 10, 0],
-                        opacity: [0.3, 0.6, 0.3],
-                      }}
-                      transition={{
-                        duration: Math.random() * 3 + 3,
-                        repeat: Infinity,
-                        ease: "easeInOut",
-                        delay: Math.random() * 2,
-                      }}
-                    />
-                  ))}
-
-                  {/* Background Glow - Intensifies on Hover */}
-                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-40 h-40 bg-blue-500/10 group-hover:bg-blue-500/20 rounded-full blur-[60px] pointer-events-none transition-all duration-500" />
-
-                  <div className="text-center p-8 relative z-20 transform-style-3d">
-                    {/* Static Premium 3D Orb */}
-                    <div className="w-32 h-32 mx-auto mb-6 relative">
-                      {/* Outer Glow */}
-                      <div className="absolute inset-0 bg-blue-500/30 rounded-full blur-xl" />
-
-                      {/* Orb Container */}
-                      <motion.div
-                        className="w-full h-full rounded-full bg-gradient-to-tr from-blue-600 via-indigo-500 to-purple-500 shadow-lg flex items-center justify-center relative z-10 border border-white/20"
-                        whileHover={{ scale: 1.05 }}
-                        transition={{ duration: 0.3 }}
-                      >
-                        {/* Shine Reflection */}
-                        <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-white/20 to-transparent rounded-full pointer-events-none" />
-
-                        <span className="text-5xl font-display font-bold text-white drop-shadow-md z-20 tracking-tight">
-                          CS
-                        </span>
-                      </motion.div>
-
-                      {/* Layered Circular Outlines */}
-                      <div className="absolute inset-[-6px] rounded-full border border-white/10" />
-                      <div className="absolute inset-[-12px] rounded-full border border-white/5" />
-                    </div>
-
-                    <h3 className="font-display text-2xl font-bold text-white mb-2 drop-shadow-md tracking-wide">
-                      Computer Science Student
+            {/* Right: Profile Timeline */}
+            <div className="lg:col-span-7 space-y-8">
+              {sections.map((sectionName) => {
+                const items = timelineEntries.filter((e) => e.section === sectionName);
+                return (
+                  <div key={sectionName}>
+                    <h3 className="font-mono text-xs uppercase tracking-widest text-[#777582] mb-3">
+                      {sectionName}
                     </h3>
-                    <p className="text-blue-200/90 font-medium text-lg tracking-wide drop-shadow-sm">
-                      UI/UX Designer & Web Developer
-                    </p>
+                    <div className="border-t border-[#D9D7DF]">
+                      {items.map((item) => {
+                        const isActive = activeId === item.id;
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => setActiveId(item.id)}
+                            onMouseEnter={() => setActiveId(item.id)}
+                            className={`w-full text-left px-4 py-3.5 border-b border-[#D9D7DF] flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7252D6] ${
+                              isActive
+                                ? "bg-[#E9E2FF]/75 border-l-4 border-l-[#7252D6]"
+                                : "bg-white/60 border-l-4 border-l-transparent hover:bg-[#FAFAFA]"
+                            }`}
+                          >
+                            <div>
+                              <p
+                                className={`text-sm sm:text-base transition-colors ${
+                                  isActive
+                                    ? "font-bold text-[#111016]"
+                                    : "font-semibold text-[#111016]/85"
+                                }`}
+                              >
+                                {item.title}
+                              </p>
+                              <p className="text-xs sm:text-sm text-[#555363]">
+                                {item.subtitle}
+                              </p>
+                            </div>
+                            {item.meta && (
+                              <span className="font-mono text-xs text-[#777582] shrink-0">
+                                {item.meta}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-              </motion.div>
+                );
+              })}
 
-              {/* Decorative background glow behind the entire card - Intensifies on Hover */}
-              <div className="absolute -inset-1 bg-gradient-to-r from-purple-600 to-cyan-600 rounded-[2.5rem] blur-2xl opacity-20 group-hover:opacity-50 transition-opacity duration-500 -z-10" />
-            </motion.div>
-
-            {/* Right - Info */}
-            <motion.div variants={itemVariants} className="space-y-6">
-              <p className="text-lg text-muted-foreground leading-relaxed">
-                I'm a passionate B.E. Computer Science and Engineering student with
-                a deep interest in UI/UX design and web development. I believe in
-                creating digital experiences that are not just functional, but
-                delightful to use.
-              </p>
-
-              <div className="space-y-4">
-                <div className="flex items-start gap-4 p-4 rounded-xl bg-card border border-border card-hover">
-                  <div className="p-2 rounded-lg bg-primary/10">
-                    <GraduationCap className="w-5 h-5 text-primary" />
-                  </div>
-                  <div>
-                    <h4 className="font-semibold text-foreground">Education</h4>
-                    <p className="text-sm text-muted-foreground">
-                      B.E. in Computer Science & Engineering
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      SDM Institute of Technology (SDMIT), Ujire
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4 p-4 rounded-xl bg-card border border-border card-hover">
-                  <div className="p-2 rounded-lg bg-secondary/10">
-                    <MapPin className="w-5 h-5 text-secondary" />
-                  </div>
-                  <div>
-                    <h4 className="font-semibold text-foreground">Location</h4>
-                    <p className="text-sm text-muted-foreground">
-                      Ujire, Karnataka, India
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4 p-4 rounded-xl bg-card border border-border card-hover">
-                  <div className="p-2 rounded-lg bg-accent">
-                    <Heart className="w-5 h-5 text-accent-foreground" />
-                  </div>
-                  <div>
-                    <h4 className="font-semibold text-foreground">Interests</h4>
-                    <p className="text-sm text-muted-foreground">
-                      UI/UX Design, Web Development, Creative Collaboration
-                    </p>
-                  </div>
+              {/* Beyond Work */}
+              <div>
+                <h3 className="font-mono text-xs uppercase tracking-widest text-[#777582] mb-3">
+                  Beyond Work
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {beyondWorkTags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="px-3 py-1.5 bg-white border border-[#D9D7DF] text-xs font-medium text-[#111016] hover:border-[#7252D6] hover:bg-[#E9E2FF]/40 transition-colors"
+                    >
+                      {tag}
+                    </span>
+                  ))}
                 </div>
               </div>
-            </motion.div>
+            </div>
           </div>
         </motion.div>
       </div>
