@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import {
   Send,
@@ -10,12 +10,7 @@ import {
   Linkedin,
   Loader2,
 } from "lucide-react";
-import emailjs from "@emailjs/browser";
 import { personalInfo } from "@/data/portfolioData";
-
-const EMAILJS_SERVICE_ID = "service_20vjhyhk";
-const EMAILJS_TEMPLATE_ID = "template_roij1oc";
-const EMAILJS_PUBLIC_KEY = "lnA_tuMccqtOGRMPq";
 
 interface FormData {
   name: string;
@@ -33,7 +28,6 @@ interface FormErrors {
 type FormStatus = "idle" | "sending" | "success" | "error";
 
 export const Contact = () => {
-  const formRef = useRef<HTMLFormElement>(null);
   const [formData, setFormData] = useState<FormData>({
     name: "",
     email: "",
@@ -42,6 +36,7 @@ export const Contact = () => {
   });
   const [errors, setErrors] = useState<FormErrors>({});
   const [status, setStatus] = useState<FormStatus>("idle");
+  const [errorDetail, setErrorDetail] = useState<string>("");
   const [copied, setCopied] = useState(false);
 
   const handleCopyEmail = async () => {
@@ -84,22 +79,30 @@ export const Contact = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validateForm() || !formRef.current) return;
+    if (!validateForm()) return;
 
     setStatus("sending");
+    setErrorDetail("");
     try {
-      await emailjs.sendForm(
-        EMAILJS_SERVICE_ID,
-        EMAILJS_TEMPLATE_ID,
-        formRef.current,
-        EMAILJS_PUBLIC_KEY
-      );
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to send message");
+      }
+
       setStatus("success");
       setFormData({ name: "", email: "", title: "", message: "" });
-      formRef.current.reset();
       setTimeout(() => setStatus("idle"), 5000);
     } catch (err) {
-      console.error("EmailJS submission failed:", err);
+      console.error("SMTP contact submission failed:", err);
+      setErrorDetail(
+        err instanceof Error ? err.message : "Failed to send message."
+      );
       setStatus("error");
     }
   };
@@ -201,7 +204,6 @@ export const Contact = () => {
           {/* Right: EmailJS Contact Form */}
           <div className="lg:col-span-8">
             <form
-              ref={formRef}
               onSubmit={handleSubmit}
               noValidate
               className="p-6 sm:p-8 bg-white border border-[#111016] purple-offset-shadow space-y-5"
@@ -297,10 +299,11 @@ export const Contact = () => {
               )}
 
               {status === "error" && (
-                <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-300 text-red-700 text-sm">
-                  <AlertCircle className="w-4 h-4 shrink-0" />
+                <div className="flex items-start gap-2 p-3 bg-red-50 border border-red-300 text-red-700 text-sm">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>
-                    Failed to send message. Please email me directly at{" "}
+                    {errorDetail || "Failed to send message."}{" "}
+                    Please email me directly at{" "}
                     <a href={`mailto:${personalInfo.email}`} className="underline">
                       {personalInfo.email}
                     </a>

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://shreyash1905.github.io/Myportfolio/sitemap.xml
+Sitemap: https://www.shreyash.dev/sitemap.xml
