@@ -9,18 +9,18 @@
   <meta name="description" content="Personal portfolio of Shreyash Sahukar, a Software Developer, Java Full Stack Trainee, and Computer Science & Engineering student building practical software solutions, AI applications, and user-centered interfaces." />
   <meta name="author" content="Shreyash Sahukar" />
   <meta name="keywords" content="Shreyash Sahukar, Software Developer, Java Full Stack, AI Enthusiast, UI/UX Designer, React, TypeScript, FastAPI, Portfolio" />
-  <link rel="canonical" href="https://www.shreyash.dev/" />
+  <link rel="canonical" href="https://shreyash1905.github.io/Myportfolio/" />
 
-  <link rel="icon" type="image/png" href="/favicon.png" />
-  <link rel="shortcut icon" type="image/png" href="/favicon.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="/Myportfolio/favicon.png" />
+  <link rel="shortcut icon" type="image/png" href="/Myportfolio/favicon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/Myportfolio/apple-touch-icon.png" />
   <meta name="theme-color" content="#E9E2FF" />
 
   <!-- Open Graph / Social -->
   <meta property="og:title" content="Shreyash Sahukar | Software Developer" />
   <meta property="og:description" content="Building practical digital solutions through software development, AI, and thoughtful design." />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://www.shreyash.dev/" />
+  <meta property="og:url" content="https://shreyash1905.github.io/Myportfolio/" />
 
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Shreyash Sahukar | Software Developer" />
@@ -30,6 +30,22 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Restore SPA route from GitHub Pages 404 redirect -->
+  <script>
+    (function (l) {
+      if (l.search[1] === '/') {
+        var decoded = l.search
+          .slice(1)
+          .split('&')
+          .map(function (s) {
+            return s.replace(/~and~/g, '&');
+          })
+          .join('?');
+        window.history.replaceState(null, null, l.pathname.slice(0, -1) + decoded + l.hash);
+      }
+    })(window.location);
+  </script>
 </head>
 
 <body>
